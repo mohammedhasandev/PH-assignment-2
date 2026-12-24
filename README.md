@@ -10,7 +10,7 @@ It is built with Express 5, TypeScript (strict mode) and PostgreSQL using raw pa
 | :--- | :--- |
 | **Live API** | https://eventhive-api-mohammed.vercel.app |
 | **GitHub Repository** | https://github.com/mohammedhasandev/PH-assignment-2 |
-| **Interview Video** | _Link will be added here_ |
+| **Interview Video** | [Watch on Google Drive](https://drive.google.com/file/d/1RDdDeQJA2DXze6F8YazdGHWgL_dS-dtA/view?usp=sharing) |
 
 ## Features
 
