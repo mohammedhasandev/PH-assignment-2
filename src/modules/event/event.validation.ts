@@ -11,12 +11,23 @@ const requiredText = (field: string, max: number) =>
     .min(1, `${field} is required`)
     .max(max, `${field} must be at most ${max} characters`);
 
+// JS Date silently rolls 2027-02-30 over to March 2, so check the calendar day really exists
+const isRealCalendarDate = (value: string) => {
+  const [year, month, day] = value.slice(0, 10).split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
+  );
+};
+
 const dateField = z
   .string({ error: "Date is required" })
   .trim()
-  .refine((value) => ISO_DATE_REGEX.test(value) && !Number.isNaN(Date.parse(value)), {
-    message: "Date must be a valid ISO 8601 date-time",
-  })
+  .refine(
+    (value) =>
+      ISO_DATE_REGEX.test(value) && !Number.isNaN(Date.parse(value)) && isRealCalendarDate(value),
+    { message: "Date must be a valid ISO 8601 date-time" },
+  )
   .transform((value) => new Date(value).toISOString());
 
 const totalSeatsField = z

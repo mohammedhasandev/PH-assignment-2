@@ -1,3 +1,4 @@
+import cors from "cors";
 import express, { type Application, type Request, type Response } from "express";
 import { globalErrorHandler, notFoundHandler } from "./middleware/error.middleware";
 import { authRoutes } from "./modules/auth/auth.route";
@@ -6,6 +7,8 @@ import { eventRoutes } from "./modules/event/event.route";
 
 const app: Application = express();
 
+app.disable("x-powered-by");
+app.use(cors());
 app.use(express.json({ limit: "100kb" }));
 
 app.get("/", (_req: Request, res: Response) => {
