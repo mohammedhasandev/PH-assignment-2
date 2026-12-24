@@ -1,0 +1,34 @@
+{
+  "name": "eventhive-api",
+  "version": "1.0.0",
+  "description": "EventHive - event and ticket booking REST API",
+  "scripts": {
+    "dev": "tsx watch ./src/server.ts",
+    "type-check": "tsc --noEmit"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mohammedhasandev/PH-assignment-2.git"
+  },
+  "keywords": [],
+  "author": "Mohammed Hasan",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/mohammedhasandev/PH-assignment-2/issues"
+  },
+  "homepage": "https://github.com/mohammedhasandev/PH-assignment-2#readme",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.20.8",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  }
+}
