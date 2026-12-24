@@ -1,8 +1,9 @@
 import express, { type Application, type Request, type Response } from "express";
+import { globalErrorHandler, notFoundHandler } from "./middleware/error.middleware";
 
 const app: Application = express();
 
-app.use(express.json());
+app.use(express.json({ limit: "100kb" }));
 
 app.get("/", (_req: Request, res: Response) => {
   res.status(200).json({
@@ -10,5 +11,8 @@ app.get("/", (_req: Request, res: Response) => {
     message: "EventHive API is running",
   });
 });
+
+app.use(notFoundHandler);
+app.use(globalErrorHandler);
 
 export default app;
