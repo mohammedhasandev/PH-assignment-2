@@ -18,4 +18,9 @@ const getEventById = async (req: Request, res: Response) => {
   sendResponse(res, 200, "Event retrieved successfully", event);
 };
 
-export const eventController = { createEvent, getAllEvents, getEventById };
+const updateEvent = async (req: Request, res: Response) => {
+  const event = await eventService.updateEvent(Number(req.params.id), req.user!.id, req.body);
+  sendResponse(res, 200, "Event updated successfully", event);
+};
+
+export const eventController = { createEvent, getAllEvents, getEventById, updateEvent };

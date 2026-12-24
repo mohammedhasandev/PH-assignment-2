@@ -3,7 +3,7 @@ import { auth, authorize } from "../../middleware/auth.middleware";
 import validate from "../../middleware/validate.middleware";
 import { idParamSchema } from "../../utils/idParam";
 import { eventController } from "./event.controller";
-import { createEventSchema, eventQuerySchema } from "./event.validation";
+import { createEventSchema, eventQuerySchema, updateEventSchema } from "./event.validation";
 
 const router = Router();
 
@@ -16,6 +16,14 @@ router.post(
   authorize("organizer"),
   validate({ body: createEventSchema }),
   eventController.createEvent,
+);
+
+// ownership is checked in the service (404 first, then 403), so no role guard here
+router.patch(
+  "/:id",
+  auth,
+  validate({ params: idParamSchema, body: updateEventSchema }),
+  eventController.updateEvent,
 );
 
 export const eventRoutes = router;

@@ -1,6 +1,7 @@
 import pool from "../../config/db";
 import AppError from "../../utils/AppError";
-import type { CreateEventInput } from "./event.validation";
+import withTransaction from "../../utils/withTransaction";
+import type { CreateEventInput, UpdateEventInput } from "./event.validation";
 
 export const EVENT_COLUMNS = `id, title, description, category, date, location, total_seats,
   available_seats, price, organizer_id, created_at, updated_at`;
@@ -78,4 +79,73 @@ const getEventById = async (id: number) => {
   };
 };
 
-export const eventService = { createEvent, getAllEvents, getEventById };
+// columns an organizer may change; anything else in the body is ignored
+const UPDATABLE_FIELDS = [
+  "title",
+  "description",
+  "category",
+  "date",
+  "location",
+  "total_seats",
+  "price",
+] as const;
+
+const updateEvent = async (id: number, userId: number, payload: UpdateEventInput) =>
+  withTransaction(async (client) => {
+    // lock the row so concurrent bookings cannot change seats mid-update
+    const found = await client.query(
+      "SELECT id, organizer_id FROM events WHERE id = $1 FOR UPDATE",
+      [id],
+    );
+    const event = found.rows[0];
+
+    if (!event) {
+      throw new AppError(404, "Event not found");
+    }
+    if (event.organizer_id !== userId) {
+      throw new AppError(403, "You can only update your own events");
+    }
+
+    const setClauses: string[] = [];
+    const values: unknown[] = [];
+
+    for (const field of UPDATABLE_FIELDS) {
+      if (payload[field] !== undefined) {
+        values.push(payload[field]);
+        setClauses.push(`${field} = $${values.length}`);
+      }
+    }
+
+    if (payload.total_seats !== undefined) {
+      const soldResult = await client.query(
+        `SELECT COALESCE(SUM(tickets_booked), 0)::int AS sold
+         FROM bookings
+         WHERE event_id = $1 AND status = 'confirmed'`,
+        [id],
+      );
+      const sold: number = soldResult.rows[0].sold;
+      const availableSeats = payload.total_seats - sold;
+
+      if (availableSeats < 0) {
+        throw new AppError(
+          400,
+          `Total seats cannot be less than tickets already sold (${sold})`,
+        );
+      }
+
+      values.push(availableSeats);
+      setClauses.push(`available_seats = $${values.length}`);
+    }
+
+    values.push(id);
+    const result = await client.query(
+      `UPDATE events SET ${setClauses.join(", ")}
+       WHERE id = $${values.length}
+       RETURNING ${EVENT_COLUMNS}`,
+      values,
+    );
+
+    return result.rows[0];
+  });
+
+export const eventService = { createEvent, getAllEvents, getEventById, updateEvent };

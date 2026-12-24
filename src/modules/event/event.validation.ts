@@ -51,4 +51,11 @@ export const eventQuerySchema = z.object({
     .optional(),
 });
 
+export const updateEventSchema = createEventSchema
+  .partial()
+  .refine((data) => Object.values(data).some((value) => value !== undefined), {
+    message: "At least one field must be provided for update",
+  });
+
 export type CreateEventInput = z.infer<typeof createEventSchema>;
+export type UpdateEventInput = z.infer<typeof updateEventSchema>;
