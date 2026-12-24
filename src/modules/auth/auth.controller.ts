@@ -7,4 +7,9 @@ const signup = async (req: Request, res: Response) => {
   sendResponse(res, 201, "User registered successfully", user);
 };
 
-export const authController = { signup };
+const login = async (req: Request, res: Response) => {
+  const result = await authService.login(req.body);
+  sendResponse(res, 200, "Login successful", result);
+};
+
+export const authController = { signup, login };

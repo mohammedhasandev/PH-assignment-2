@@ -1,7 +1,8 @@
 import bcrypt from "bcryptjs";
 import pool from "../../config/db";
 import AppError from "../../utils/AppError";
-import type { SignupInput } from "./auth.validation";
+import { signToken } from "../../utils/jwt";
+import type { LoginInput, SignupInput } from "./auth.validation";
 
 const SALT_ROUNDS = 10;
 
@@ -25,4 +26,32 @@ const signup = async (payload: SignupInput) => {
   return result.rows[0];
 };
 
-export const authService = { signup };
+const login = async (payload: LoginInput) => {
+  const { email, password } = payload;
+
+  const result = await pool.query(
+    "SELECT id, name, email, password, role FROM users WHERE email = $1",
+    [email],
+  );
+  const user = result.rows[0];
+
+  // same message for unknown email and wrong password, so accounts cannot be enumerated
+  const isMatch = user ? await bcrypt.compare(password, user.password) : false;
+  if (!user || !isMatch) {
+    throw new AppError(401, "Invalid email or password");
+  }
+
+  const token = signToken({ id: user.id, role: user.role });
+
+  return {
+    token,
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+    },
+  };
+};
+
+export const authService = { signup, login };
