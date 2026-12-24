@@ -4,7 +4,8 @@
   "description": "EventHive - event and ticket booking REST API",
   "scripts": {
     "dev": "tsx watch ./src/server.ts",
-    "type-check": "tsc --noEmit"
+    "type-check": "tsc --noEmit",
+    "db:migrate": "tsx src/db/migrate.ts"
   },
   "repository": {
     "type": "git",
