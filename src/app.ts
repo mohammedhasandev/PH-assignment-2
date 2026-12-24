@@ -1,5 +1,6 @@
 import express, { type Application, type Request, type Response } from "express";
 import { globalErrorHandler, notFoundHandler } from "./middleware/error.middleware";
+import { authRoutes } from "./modules/auth/auth.route";
 
 const app: Application = express();
 
@@ -11,6 +12,8 @@ app.get("/", (_req: Request, res: Response) => {
     message: "EventHive API is running",
   });
 });
+
+app.use("/api/v1/auth", authRoutes);
 
 app.use(notFoundHandler);
 app.use(globalErrorHandler);
