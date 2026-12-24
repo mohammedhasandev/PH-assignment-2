@@ -43,4 +43,12 @@ export const createEventSchema = z.object({
   price: priceField,
 });
 
+export const eventQuerySchema = z.object({
+  search: z
+    .string({ error: "Search must be a single text value" })
+    .trim()
+    .max(100, "Search must be at most 100 characters")
+    .optional(),
+});
+
 export type CreateEventInput = z.infer<typeof createEventSchema>;

@@ -7,4 +7,15 @@ const createEvent = async (req: Request, res: Response) => {
   sendResponse(res, 201, "Event created successfully", event);
 };
 
-export const eventController = { createEvent };
+const getAllEvents = async (req: Request, res: Response) => {
+  const search = typeof req.query.search === "string" ? req.query.search.trim() : undefined;
+  const events = await eventService.getAllEvents(search || undefined);
+  sendResponse(res, 200, "Events retrieved successfully", events);
+};
+
+const getEventById = async (req: Request, res: Response) => {
+  const event = await eventService.getEventById(Number(req.params.id));
+  sendResponse(res, 200, "Event retrieved successfully", event);
+};
+
+export const eventController = { createEvent, getAllEvents, getEventById };
