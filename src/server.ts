@@ -16,6 +16,9 @@ const start = async () => {
   }
 };
 
-start();
+// On Vercel the exported app runs as a serverless function, so only listen locally
+if (!process.env.VERCEL) {
+  start();
+}
 
 export default app;
